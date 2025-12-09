@@ -1,0 +1,1977 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disciplin'Flow - Suivi d'Habitudes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== VARIABLES GLOBALES ===== */
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --sidebar-width: 280px;
+        }
+
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--gray-700);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 30px 0;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+        }
+
+        .sidebar-header {
+            padding: 0 25px 30px;
+            border-bottom: 1px solid var(--gray-200);
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .sidebar-nav {
+            padding: 0 20px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+            color: var(--gray-600);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            background: var(--gray-100);
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--primary-light), var(--primary));
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 25px;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .user-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .user-info p {
+            font-size: 14px;
+            color: var(--gray-500);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 40px;
+            background: var(--light);
+            min-height: 100vh;
+            transition: margin-left 0.3s ease;
+        }
+
+        .page {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+        }
+
+        .page-header h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: var(--gray-500);
+            font-size: 16px;
+        }
+
+        /* ===== CARTES DE STATISTIQUES HORIZONTALES ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 25px 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            min-height: 140px;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            flex-shrink: 0;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-icon.streak {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        }
+
+        .stat-icon.success {
+            background: linear-gradient(135deg, #10b981, #34d399);
+        }
+
+        .stat-icon.goal {
+            background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+        }
+
+        .stat-icon.calendar {
+            background: linear-gradient(135deg, #3b82f6, #60a5fa);
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+
+        .stat-label {
+            color: var(--gray-500);
+            font-size: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .stat-change {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .stat-change.positive {
+            color: var(--success);
+        }
+
+        /* ===== CARTES NORMALES ===== */
+        .card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--gray-200);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 25px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(102, 126, 234, 0.1);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ===== PROGRESS BARS ===== */
+        .progress-bar {
+            height: 10px;
+            background: var(--gray-200);
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 5px;
+            transition: width 1s ease;
+        }
+
+        /* ===== STREAK DISPLAY ===== */
+        .streak-display {
+            display: flex;
+            gap: 6px;
+            margin-top: 15px;
+        }
+
+        .streak-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--gray-300);
+        }
+
+        .streak-dot.active {
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            box-shadow: 0 3px 8px rgba(245, 158, 11, 0.3);
+        }
+
+        /* ===== DASHBOARD CONTENT ===== */
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        /* ===== GRAPHIQUES ===== */
+        .chart-container {
+            padding: 20px 0;
+        }
+
+        .chart-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 200px;
+            padding: 0 20px;
+        }
+
+        .chart-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 40px;
+        }
+
+        .chart-column .chart-bar {
+            width: 100%;
+            background: linear-gradient(to top, var(--primary), var(--primary-light));
+            border-radius: 8px 8px 0 0;
+            transition: height 1s ease;
+        }
+
+        .chart-column span {
+            font-size: 14px;
+            color: var(--gray-500);
+            font-weight: 500;
+        }
+
+        /* ===== GOALS LIST ===== */
+        .goals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .goal-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gray-200);
+            transition: all 0.3s ease;
+        }
+
+        .goal-item:hover {
+            border-color: var(--primary-light);
+            transform: translateX(5px);
+        }
+
+        .goal-item.completed {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .goal-check {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .check-circle {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--gray-400);
+            border-radius: 50%;
+        }
+
+        .goal-item.completed .goal-check i {
+            color: var(--success);
+            font-size: 24px;
+        }
+
+        .goal-info {
+            flex: 1;
+        }
+
+        .goal-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 5px;
+        }
+
+        .goal-info p {
+            font-size: 14px;
+            color: var(--gray-500);
+        }
+
+        .goal-streak {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: var(--warning);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* ===== BOUTONS ===== */
+        .btn {
+            padding: 15px 30px;
+            border-radius: var(--radius-md);
+            border: none;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 1px solid var(--gray-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #f87171);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #34d399);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669, #10b981);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* ===== TABLEAU DES OBJECTIFS ===== */
+        .goals-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .goals-table th {
+            background: var(--gray-50);
+            padding: 15px;
+            text-align: left;
+            color: var(--gray-600);
+            font-weight: 600;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .goals-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        .goals-table tr:hover {
+            background: var(--gray-50);
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-completed {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .status-inactive {
+            background: rgba(148, 163, 184, 0.1);
+            color: var(--gray-500);
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--gray-500);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+        }
+
+        /* ===== FORMULAIRES ===== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .form-group label i {
+            color: var(--primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        /* ===== DURATION OPTIONS ===== */
+        .duration-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 16px 0;
+        }
+
+        .duration-card {
+            padding: 20px;
+            border: 2px solid var(--gray-300);
+            border-radius: var(--radius-md);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .duration-card:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-5px);
+        }
+
+        .duration-card.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(129, 140, 248, 0.1));
+            box-shadow: var(--shadow-md);
+        }
+
+        .duration-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .duration-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gray-700);
+            margin-bottom: 5px;
+        }
+
+        .duration-card p {
+            font-size: 14px;
+            color: var(--gray-500);
+        }
+
+        /* ===== ACTIONS BUTTONS ===== */
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .edit-btn {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .edit-btn:hover {
+            background: var(--primary);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .delete-btn {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .delete-btn:hover {
+            background: var(--danger);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* ===== CALENDRIER ===== */
+        .calendar-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .month-selector {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .month-selector h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+
+        .calendar {
+            margin-bottom: 30px;
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .weekday {
+            text-align: center;
+            padding: 15px 0;
+            color: var(--gray-500);
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            background: white;
+        }
+
+        .day:hover:not(.empty):not(.future) {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-md);
+        }
+
+        .day.checked {
+            background: linear-gradient(135deg, var(--success), #34d399);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .day.missed {
+            background: linear-gradient(135deg, var(--danger), #f87171);
+            color: white;
+        }
+
+        .day.today {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: var(--shadow-md);
+            transform: scale(1.05);
+        }
+
+        .day.future {
+            background: var(--gray-100);
+            color: var(--gray-400);
+            cursor: not-allowed;
+        }
+
+        .day.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .calendar-legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            padding: 20px;
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-color.success {
+            background: linear-gradient(135deg, var(--success), #34d399);
+        }
+
+        .legend-color.missed {
+            background: linear-gradient(135deg, var(--danger), #f87171);
+        }
+
+        .legend-color.today {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        }
+
+        .legend-color.future {
+            background: var(--gray-300);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-content,
+            .form-container,
+            .calendar-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .duration-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .stat-card {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            
+            .stat-icon {
+                margin: 0 auto;
+            }
+            
+            .duration-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .calendar-days {
+                gap: 5px;
+            }
+            
+            .day {
+                font-size: 14px;
+            }
+            
+            .goals-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+
+        /* ===== MOBILE MENU BUTTON ===== */
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-md);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+        }
+
+        /* ===== UTILITY CLASSES ===== */
+        .text-center { text-align: center; }
+        .text-success { color: var(--success); }
+        .text-warning { color: var(--warning); }
+        .text-danger { color: var(--danger); }
+        .mb-4 { margin-bottom: 25px; }
+        .mt-4 { margin-top: 25px; }
+        .d-flex { display: flex; }
+        .align-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-3 { gap: 15px; }
+        .w-100 { width: 100%; }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray-500);
+        }
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Modal pour créer/modifier un objectif -->
+    <div class="modal" id="goalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Créer un objectif</h3>
+                <button class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="goalForm">
+                <input type="hidden" id="goalId">
+                
+                <div class="form-group">
+                    <label for="modalGoalName">
+                        <i class="fas fa-bullseye"></i>
+                        Nom de l'objectif
+                    </label>
+                    <input type="text" id="modalGoalName" class="form-control" required placeholder="Ex: Se réveiller à 6h">
+                </div>
+
+                <div class="form-group">
+                    <label for="modalGoalCategory">
+                        <i class="fas fa-tags"></i>
+                        Catégorie
+                    </label>
+                    <select id="modalGoalCategory" class="form-control" required>
+                        <option value="">Sélectionner une catégorie</option>
+                        <option value="routine">Routine matinale</option>
+                        <option value="sante">Santé & Fitness</option>
+                        <option value="productivite">Productivité</option>
+                        <option value="apprentissage">Apprentissage</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <i class="fas fa-calendar-day"></i>
+                        Durée de l'objectif
+                    </label>
+                    <div class="duration-options">
+                        <div class="duration-card" onclick="selectDurationModal(7)">
+                            <div class="duration-value">7</div>
+                            <div class="duration-label">Jours</div>
+                        </div>
+                        <div class="duration-card selected" onclick="selectDurationModal(30)">
+                            <div class="duration-value">30</div>
+                            <div class="duration-label">Jours</div>
+                        </div>
+                        <div class="duration-card" onclick="selectDurationModal(60)">
+                            <div class="duration-value">60</div>
+                            <div class="duration-label">Jours</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-between gap-3 mt-4">
+                    <button type="button" class="btn btn-secondary w-100" onclick="closeModal()">
+                        Annuler
+                    </button>
+                    <button type="submit" class="btn btn-primary w-100">
+                        Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h1>Disciplin'Flow</h1>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-home"></i>
+                    <span>Tableau de bord</span>
+                </a>
+                <a class="nav-item" data-page="goals">
+                    <i class="fas fa-bullseye"></i>
+                    <span>Objectifs</span>
+                </a>
+                <a class="nav-item" data-page="calendar">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Calendrier</span>
+                </a>
+                <a class="nav-item" data-page="stats">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Statistiques</span>
+                </a>
+                <a class="nav-item" data-page="profile">
+                    <i class="fas fa-user"></i>
+                    <span>Profil</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">JD</div>
+                    <div>
+                        <h4>Jean Dupont</h4>
+                        <p>Membre Premium</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Dashboard Page -->
+            <section id="dashboard" class="page active">
+                <div class="page-header">
+                    <h2>Tableau de bord</h2>
+                    <p>Bienvenue dans votre espace de suivi d'habitudes</p>
+                </div>
+
+                <!-- Statistiques -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon streak">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">14 jours</div>
+                            <div class="stat-label">Série en cours</div>
+                            <div class="streak-display">
+                                <span class="streak-dot active"></span>
+                                <span class="streak-dot active"></span>
+                                <span class="streak-dot active"></span>
+                                <span class="streak-dot active"></span>
+                                <span class="streak-dot active"></span>
+                                <span class="streak-dot"></span>
+                                <span class="streak-dot"></span>
+                            </div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> +3 cette semaine
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fas fa-trophy"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">87%</div>
+                            <div class="stat-label">Taux de réussite</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 87%"></div>
+                            </div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> +5% cette semaine
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon goal">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">5</div>
+                            <div class="stat-label">Objectifs actifs</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-plus"></i> +1 nouveau cette semaine
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon calendar">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">23</div>
+                            <div class="stat-label">Jours réussis</div>
+                            <div class="stat-change positive">
+                                <i class="fas fa-arrow-up"></i> +7 ce mois-ci
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-chart-line"></i> Progression hebdomadaire</h3>
+                        </div>
+                        <div class="chart-container">
+                            <div class="chart-grid">
+                                <div class="chart-column">
+                                    <div class="chart-bar" style="height: 70%"></div>
+                                    <span>Lun</span>
+                                </div>
+                                <div class="chart-column">
+                                    <div class="chart-bar" style="height: 85%"></div>
+                                    <span>Mar</span>
+                                </div>
+                                <div class="chart-column">
+                                    <div class="chart-bar" style="height: 60%"></div>
+                                    <span>Mer</span>
+                                </div>
+                                <div class="chart-column">
+                                    <div class="chart-bar" style="height: 90%"></div>
+                                    <span>Jeu</span>
+                                </div>
+                                <div class="chart-column">
+                                    <div class="chart-bar" style="height: 95%"></div>
+                                    <span>Ven</span>
+                                </div>
+                                <div class="chart-column">
+                                    <div class="chart-bar" style="height: 75%"></div>
+                                    <span>Sam</span>
+                                </div>
+                                <div class="chart-column">
+                                    <div class="chart-bar" style="height: 80%"></div>
+                                    <span>Dim</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i class="fas fa-list-check"></i> Objectifs du jour</h3>
+                            <button class="btn btn-primary btn-sm" onclick="navigateTo('goals')">
+                                <i class="fas fa-eye"></i> Voir tous
+                            </button>
+                        </div>
+                        <div class="goals-list" id="todayGoals">
+                            <!-- Les objectifs du jour seront chargés ici -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Goals Page (CRUD) -->
+            <section id="goals" class="page">
+                <div class="page-header">
+                    <h2>Gestion des objectifs</h2>
+                    <p>Créez, modifiez et suivez tous vos objectifs</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-bullseye"></i> Mes objectifs</h3>
+                        <button class="btn btn-primary" onclick="showAddGoalModal()">
+                            <i class="fas fa-plus"></i> Ajouter un objectif
+                        </button>
+                    </div>
+                    
+                    <div class="goals-table-container" id="goalsTableContainer">
+                        <!-- Le tableau sera généré par JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Calendar Page -->
+            <section id="calendar" class="page">
+                <div class="page-header">
+                    <h2>Calendrier de suivi</h2>
+                    <p>Visualisez votre progression jour par jour</p>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                        <div style="display: flex; align-items: center; gap: 20px;">
+                            <button class="btn btn-secondary" onclick="prevMonth()">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <h3 style="font-size: 24px; font-weight: 700; color: var(--gray-800);" id="currentMonth">Janvier 2024</h3>
+                            <button class="btn btn-secondary" onclick="nextMonth()">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 15px;">
+                            <div class="weekday">Lun</div>
+                            <div class="weekday">Mar</div>
+                            <div class="weekday">Mer</div>
+                            <div class="weekday">Jeu</div>
+                            <div class="weekday">Ven</div>
+                            <div class="weekday">Sam</div>
+                            <div class="weekday">Dim</div>
+                        </div>
+
+                        <div class="calendar-days" id="calendarDays">
+                            <!-- Les jours seront générés par JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="calendar-legend">
+                        <div class="legend-item">
+                            <div class="legend-color success"></div>
+                            <span>Réussi</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color missed"></div>
+                            <span>Manqué</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color today"></div>
+                            <span>Aujourd'hui</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color future"></div>
+                            <span>À venir</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Statistics Page -->
+            <section id="stats" class="page">
+                <div class="page-header">
+                    <h2>Statistiques détaillées</h2>
+                    <p>Analysez votre progression et vos performances</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="card">
+                        <div style="display: flex; align-items: center; gap: 20px;">
+                            <div class="stat-icon success">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div>
+                                <div style="font-size: 32px; font-weight: 700; color: var(--dark);">85%</div>
+                                <div style="color: var(--gray-500); font-weight: 600;">Consistance</div>
+                                <div style="color: var(--success); font-size: 14px; margin-top: 5px;">
+                                    <i class="fas fa-arrow-up"></i> +8% ce mois-ci
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="display: flex; align-items: center; gap: 20px;">
+                            <div class="stat-icon calendar">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div>
+                                <div style="font-size: 32px; font-weight: 700; color: var(--dark);">06:15</div>
+                                <div style="color: var(--gray-500); font-weight: 600;">Heure moyenne</div>
+                                <div style="color: var(--success); font-size: 14px; margin-top: 5px;">
+                                    <i class="fas fa-arrow-down"></i> -15 min ce mois-ci
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="display: flex; align-items: center; gap: 20px;">
+                            <div class="stat-icon streak">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                            <div>
+                                <div style="font-size: 32px; font-weight: 700; color: var(--dark);">21</div>
+                                <div style="color: var(--gray-500); font-weight: 600;">Record personnel</div>
+                                <div style="color: var(--gray-500); font-size: 14px; margin-top: 5px;">
+                                    Plus longue série
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="display: flex; align-items: center; gap: 20px;">
+                            <div class="stat-icon goal">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div>
+                                <div style="font-size: 32px; font-weight: 700; color: var(--dark);">12</div>
+                                <div style="color: var(--gray-500); font-weight: 600;">Badges obtenus</div>
+                                <div style="color: var(--success); font-size: 14px; margin-top: 5px;">
+                                    <i class="fas fa-plus"></i> +2 cette semaine
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-chart-bar"></i> Évolution mensuelle</h3>
+                    </div>
+                    <div style="padding: 20px;">
+                        <div style="display: flex; flex-direction: column; gap: 15px;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <span style="width: 40px; font-weight: 600; color: var(--gray-700);">Jan</span>
+                                <div style="flex: 1; height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden;">
+                                    <div style="height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-light)); border-radius: 4px; width: 85%;"></div>
+                                </div>
+                                <span style="width: 40px; font-weight: 600; color: var(--primary);">85%</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <span style="width: 40px; font-weight: 600; color: var(--gray-700);">Fév</span>
+                                <div style="flex: 1; height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden;">
+                                    <div style="height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-light)); border-radius: 4px; width: 78%;"></div>
+                                </div>
+                                <span style="width: 40px; font-weight: 600; color: var(--primary);">78%</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <span style="width: 40px; font-weight: 600; color: var(--gray-700);">Mar</span>
+                                <div style="flex: 1; height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden;">
+                                    <div style="height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-light)); border-radius: 4px; width: 92%;"></div>
+                                </div>
+                                <span style="width: 40px; font-weight: 600; color: var(--primary);">92%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Page -->
+            <section id="profile" class="page">
+                <div class="page-header">
+                    <h2>Mon profil</h2>
+                    <p>Gérez vos informations personnelles</p>
+                </div>
+
+                <div class="card" style="max-width: 800px; margin: 0 auto;">
+                    <div style="display: flex; gap: 30px;">
+                        <div style="flex-shrink: 0; text-align: center;">
+                            <div class="user-avatar" style="width: 100px; height: 100px; font-size: 32px; margin: 0 auto 20px;">
+                                JD
+                            </div>
+                            <button class="btn btn-secondary" style="padding: 10px 20px;">
+                                <i class="fas fa-camera"></i> Changer
+                            </button>
+                        </div>
+                        
+                        <div style="flex: 1;">
+                            <div style="margin-bottom: 25px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--gray-700);">
+                                    <i class="fas fa-user" style="color: var(--primary); margin-right: 8px;"></i>
+                                    Nom complet
+                                </label>
+                                <input type="text" style="width: 100%; padding: 12px 16px; border: 2px solid var(--gray-300); border-radius: var(--radius-md); font-size: 16px;" value="Jean Dupont">
+                            </div>
+
+                            <div style="margin-bottom: 25px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--gray-700);">
+                                    <i class="fas fa-envelope" style="color: var(--primary); margin-right: 8px;"></i>
+                                    Adresse email
+                                </label>
+                                <input type="email" style="width: 100%; padding: 12px 16px; border: 2px solid var(--gray-300); border-radius: var(--radius-md); font-size: 16px;" value="jean.dupont@email.com">
+                            </div>
+
+                            <div style="margin-bottom: 25px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--gray-700);">
+                                    <i class="fas fa-bullseye" style="color: var(--primary); margin-right: 8px;"></i>
+                                    Objectif quotidien
+                                </label>
+                                <select style="width: 100%; padding: 12px 16px; border: 2px solid var(--gray-300); border-radius: var(--radius-md); font-size: 16px;">
+                                    <option>1 objectif par jour</option>
+                                    <option selected>3 objectifs par jour</option>
+                                    <option>5 objectifs par jour</option>
+                                    <option>7 objectifs par jour</option>
+                                </select>
+                            </div>
+
+                            <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--gray-200);">
+                                <button type="button" class="btn btn-secondary" onclick="navigateTo('dashboard')">
+                                    <i class="fas fa-times"></i> Annuler
+                                </button>
+                                <button type="button" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Enregistrer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // ===== APPLICATION STATE =====
+        const AppState = {
+            currentPage: 'dashboard',
+            currentMonth: new Date().getMonth(),
+            currentYear: new Date().getFullYear(),
+            selectedDuration: 30,
+            goals: [
+                {
+                    id: 1,
+                    name: "Se réveiller à 6h",
+                    category: "routine",
+                    duration: 30,
+                    progress: 15,
+                    streak: 7,
+                    checkedToday: true,
+                    status: "active"
+                },
+                {
+                    id: 2,
+                    name: "30 min de sport",
+                    category: "sante",
+                    duration: 30,
+                    progress: 8,
+                    streak: 3,
+                    checkedToday: false,
+                    status: "active"
+                },
+                {
+                    id: 3,
+                    name: "Lire 20 pages",
+                    category: "apprentissage",
+                    duration: 30,
+                    progress: 22,
+                    streak: 12,
+                    checkedToday: true,
+                    status: "active"
+                }
+            ],
+            calendarData: {}
+        };
+
+        // ===== NAVIGATION SYSTEM =====
+        function navigateTo(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected page
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                
+                // Add active class to clicked nav item
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    if (item.dataset.page === pageId) {
+                        item.classList.add('active');
+                    }
+                });
+                
+                // Update current page
+                AppState.currentPage = pageId;
+                
+                // Update URL hash
+                window.location.hash = pageId;
+                
+                // Initialize page content if needed
+                if (pageId === 'calendar') {
+                    renderCalendar();
+                } else if (pageId === 'goals') {
+                    renderGoalsTable();
+                } else if (pageId === 'dashboard') {
+                    renderTodayGoals();
+                }
+                
+                // Close mobile menu if open
+                closeMobileMenu();
+            }
+        }
+
+        // ===== MOBILE MENU =====
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('active');
+        }
+
+        function closeMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.remove('active');
+        }
+
+        // ===== GOALS MANAGEMENT (CRUD) =====
+        function renderTodayGoals() {
+            const todayGoalsContainer = document.getElementById('todayGoals');
+            if (!todayGoalsContainer) return;
+            
+            const today = new Date().toDateString();
+            const todayGoals = AppState.goals.filter(goal => 
+                goal.checkedToday !== undefined
+            );
+            
+            if (todayGoals.length === 0) {
+                todayGoalsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-bullseye"></i>
+                        <p>Aucun objectif pour aujourd'hui</p>
+                        <button class="btn btn-secondary btn-sm mt-3" onclick="navigateTo('goals')">
+                            Ajouter un objectif
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            todayGoalsContainer.innerHTML = todayGoals.map(goal => `
+                <div class="goal-item ${goal.checkedToday ? 'completed' : ''}">
+                    <div class="goal-check">
+                        ${goal.checkedToday ? 
+                            '<i class="fas fa-check-circle"></i>' : 
+                            '<div class="check-circle"></div>'
+                        }
+                    </div>
+                    <div class="goal-info">
+                        <h4>${goal.name}</h4>
+                        <p>Jour ${goal.progress}/${goal.duration} • ${getCategoryLabel(goal.category)}</p>
+                    </div>
+                    <div class="goal-streak">
+                        <i class="fas fa-fire"></i> ${goal.streak} jours
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderGoalsTable() {
+            const container = document.getElementById('goalsTableContainer');
+            if (!container) return;
+            
+            if (AppState.goals.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-bullseye"></i>
+                        <p>Aucun objectif créé</p>
+                        <button class="btn btn-primary mt-3" onclick="showAddGoalModal()">
+                            <i class="fas fa-plus"></i> Créer votre premier objectif
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = `
+                <table class="goals-table">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Catégorie</th>
+                            <th>Progression</th>
+                            <th>Série</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${AppState.goals.map(goal => `
+                            <tr>
+                                <td>
+                                    <strong>${goal.name}</strong><br>
+                                    <small class="text-muted">${goal.duration} jours</small>
+                                </td>
+                                <td>${getCategoryLabel(goal.category)}</td>
+                                <td>
+                                    <div style="width: 100px;">
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: ${(goal.progress / goal.duration) * 100}%"></div>
+                                        </div>
+                                        <small>${goal.progress}/${goal.duration} jours</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="goal-streak">
+                                        <i class="fas fa-fire"></i> ${goal.streak} jours
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge ${getStatusClass(goal)}">
+                                        ${getStatusText(goal)}
+                                    </span>
+                                </td>
+                                <td class="actions-cell">
+                                    <button class="action-btn edit-btn" onclick="editGoal(${goal.id})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="action-btn delete-btn" onclick="deleteGoal(${goal.id})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function getCategoryLabel(category) {
+            const labels = {
+                'routine': 'Routine matinale',
+                'sante': 'Santé & Fitness',
+                'productivite': 'Productivité',
+                'apprentissage': 'Apprentissage'
+            };
+            return labels[category] || category;
+        }
+
+        function getStatusClass(goal) {
+            if (goal.progress >= goal.duration) return 'status-completed';
+            if (goal.status === 'active') return 'status-active';
+            return 'status-inactive';
+        }
+
+        function getStatusText(goal) {
+            if (goal.progress >= goal.duration) return 'Terminé';
+            if (goal.status === 'active') return 'Actif';
+            return 'Inactif';
+        }
+
+        // ===== MODAL FUNCTIONS =====
+        function showAddGoalModal() {
+            document.getElementById('modalTitle').textContent = 'Créer un objectif';
+            document.getElementById('goalForm').reset();
+            document.getElementById('goalId').value = '';
+            selectDurationModal(30);
+            document.getElementById('goalModal').classList.add('active');
+        }
+
+        function showEditGoalModal(goalId) {
+            const goal = AppState.goals.find(g => g.id === goalId);
+            if (!goal) return;
+            
+            document.getElementById('modalTitle').textContent = 'Modifier l\'objectif';
+            document.getElementById('goalId').value = goal.id;
+            document.getElementById('modalGoalName').value = goal.name;
+            document.getElementById('modalGoalCategory').value = goal.category;
+            selectDurationModal(goal.duration);
+            document.getElementById('goalModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('goalModal').classList.remove('active');
+        }
+
+        function selectDurationModal(days) {
+            AppState.selectedDuration = days;
+            document.querySelectorAll('.duration-options .duration-card').forEach(card => {
+                card.classList.remove('selected');
+                if (parseInt(card.querySelector('.duration-value').textContent) === days) {
+                    card.classList.add('selected');
+                }
+            });
+        }
+
+        // ===== FORM HANDLING =====
+        document.getElementById('goalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const goalId = document.getElementById('goalId').value;
+            const name = document.getElementById('modalGoalName').value;
+            const category = document.getElementById('modalGoalCategory').value;
+            const duration = AppState.selectedDuration;
+            
+            if (!name || !category) {
+                alert('Veuillez remplir tous les champs');
+                return;
+            }
+            
+            if (goalId) {
+                // Update existing goal
+                const index = AppState.goals.findIndex(g => g.id === parseInt(goalId));
+                if (index !== -1) {
+                    AppState.goals[index] = {
+                        ...AppState.goals[index],
+                        name,
+                        category,
+                        duration
+                    };
+                }
+            } else {
+                // Create new goal
+                const newGoal = {
+                    id: Date.now(),
+                    name,
+                    category,
+                    duration,
+                    progress: 0,
+                    streak: 0,
+                    checkedToday: false,
+                    status: 'active'
+                };
+                AppState.goals.push(newGoal);
+            }
+            
+            closeModal();
+            renderGoalsTable();
+            renderTodayGoals();
+            
+            // Show success message
+            alert(`Objectif ${goalId ? 'modifié' : 'créé'} avec succès !`);
+        });
+
+        function editGoal(goalId) {
+            showEditGoalModal(goalId);
+        }
+
+        function deleteGoal(goalId) {
+            if (confirm('Êtes-vous sûr de vouloir supprimer cet objectif ?')) {
+                AppState.goals = AppState.goals.filter(goal => goal.id !== goalId);
+                renderGoalsTable();
+                renderTodayGoals();
+                alert('Objectif supprimé avec succès !');
+            }
+        }
+
+        // ===== CALENDAR FUNCTIONS =====
+        function renderCalendar() {
+            const calendarDays = document.getElementById('calendarDays');
+            const monthNames = [
+                "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
+                "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
+            ];
+            
+            // Update month display
+            document.getElementById('currentMonth').textContent = 
+                `${monthNames[AppState.currentMonth]} ${AppState.currentYear}`;
+            
+            // Get first day of month
+            const firstDay = new Date(AppState.currentYear, AppState.currentMonth, 1);
+            const startingDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+            
+            // Get last day of month
+            const lastDay = new Date(AppState.currentYear, AppState.currentMonth + 1, 0);
+            const totalDays = lastDay.getDate();
+            
+            // Today
+            const today = new Date();
+            const isToday = (day) => 
+                day === today.getDate() && 
+                AppState.currentMonth === today.getMonth() && 
+                AppState.currentYear === today.getFullYear();
+            
+            // Clear calendar
+            calendarDays.innerHTML = '';
+            
+            // Empty days at start
+            for (let i = 0; i < startingDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'day empty';
+                calendarDays.appendChild(emptyDay);
+            }
+            
+            // Days of the month
+            for (let day = 1; day <= totalDays; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'day';
+                dayElement.textContent = day;
+                
+                // Check if day is in the past
+                const isPast = new Date(AppState.currentYear, AppState.currentMonth, day) < today;
+                
+                if (isToday(day)) {
+                    dayElement.classList.add('today');
+                } else if (isPast) {
+                    // Random status for demo
+                    const status = Math.random() > 0.3 ? 'checked' : 'missed';
+                    dayElement.classList.add(status);
+                } else {
+                    dayElement.classList.add('future');
+                }
+                
+                calendarDays.appendChild(dayElement);
+            }
+        }
+
+        function prevMonth() {
+            AppState.currentMonth--;
+            if (AppState.currentMonth < 0) {
+                AppState.currentMonth = 11;
+                AppState.currentYear--;
+            }
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            AppState.currentMonth++;
+            if (AppState.currentMonth > 11) {
+                AppState.currentMonth = 0;
+                AppState.currentYear++;
+            }
+            renderCalendar();
+        }
+
+        // ===== INITIALIZATION =====
+        function initApp() {
+            // Set up event listeners for navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    navigateTo(item.dataset.page);
+                });
+            });
+            
+            // Mobile menu button
+            document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+            
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', (event) => {
+                const sidebar = document.getElementById('sidebar');
+                const menuBtn = document.getElementById('mobileMenuBtn');
+                
+                if (!sidebar.contains(event.target) && 
+                    !menuBtn.contains(event.target) && 
+                    sidebar.classList.contains('active')) {
+                    closeMobileMenu();
+                }
+            });
+            
+            // Close modal when clicking outside
+            document.getElementById('goalModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+            
+            // Handle URL hash
+            const hash = window.location.hash.substring(1);
+            if (hash && document.getElementById(hash)) {
+                navigateTo(hash);
+            } else {
+                navigateTo('dashboard');
+            }
+            
+            // Initialize data
+            renderTodayGoals();
+            renderCalendar();
+        }
+
+        // Start the application
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
